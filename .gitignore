@@ -1,0 +1,6 @@
+node_modules/
+.anna-app-cli/
+.anna-app/
+executas/proofgate-node/release/
+.env*
+.DS_Store

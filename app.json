@@ -1,0 +1,12 @@
+{
+  "name": "ProofGate",
+  "slug": "proofgate",
+  "version": "1.0.0",
+  "category": "productivity",
+  "tagline": "Verify links, email domain authentication and JSON claims with tamper-evident SHA-256 receipts.",
+  "description": "Paste a release note, URLs, an email domain or a JSON payload to run independent verification checks with zero API keys. ProofGate inspects live HTTP reachability, redirects and security headers with SSRF protection, queries public DNS-over-HTTPS for MX, SPF, DMARC, MTA-STS and BIMI records, validates JSON payloads against JSON Schema rules, and emits deterministic SHA-256 receipts you can save in Anna or export as JSON and Markdown.",
+  "bundled_executas": {
+    "proofgate-node": { "path": "./executas/proofgate-node" },
+    "proofgate-skill": { "path": "./executas/proofgate-skill" }
+  }
+}

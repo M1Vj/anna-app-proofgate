@@ -1,0 +1,11 @@
+{
+  "name": "tool-dev-proofgate-00000001",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "proofgate.cjs",
+  "bin": { "tool-dev-proofgate-00000001": "proofgate.cjs" },
+  "engines": { "node": ">=22" },
+  "executa": { "tool_id": "tool-dev-proofgate-00000001" }
+}

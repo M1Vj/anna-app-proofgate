@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ProofGate">
+  <rect width="64" height="64" rx="14" fill="#0f232c"/>
+  <path d="M32 9L51 16.5V31.5C51 43.2 42.9 51.9 32 55.5C21.1 51.9 13 43.2 13 31.5V16.5L32 9Z" fill="#134e4a" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M23.5 32.5L29.5 38.5L41.5 25.5" fill="none" stroke="#f0fdfa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

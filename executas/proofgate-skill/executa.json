@@ -1,0 +1,7 @@
+{
+  "slug": "proofgate-skill",
+  "name": "ProofGate Verification Guide",
+  "version": "1.0.0",
+  "executa_type": "skill",
+  "description": "Guides Anna to verify links, email domain DNS posture, JSON payloads and release notes with deterministic SHA-256 receipts."
+}

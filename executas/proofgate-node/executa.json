@@ -1,0 +1,29 @@
+{
+  "tool_id": "tool-dev-proofgate-00000001",
+  "slug": "proofgate-node",
+  "name": "ProofGate Verifier",
+  "version": "1.0.0",
+  "description": "Verifies public URLs, email domain DNS authentication, JSON Schema payloads and combined release notes with deterministic SHA-256 receipts.",
+  "executa_type": "tool",
+  "type": "node",
+  "enabled": true,
+  "manifest_file": "protocol.json",
+  "runtime": { "requires": { "node": ">=22 <23" }, "fallback": "fail" },
+  "distribution": {
+    "type": "binary",
+    "supports_protocol": true,
+    "capabilities": [
+      "verify_urls",
+      "verify_email_domain",
+      "verify_json_schema",
+      "audit_release_bundle"
+    ],
+    "binary_artifacts": {
+      "darwin-arm64": { "path": "release/proofgate-{version}.tar.gz", "entrypoint": "bin/proofgate" },
+      "darwin-x86_64": { "path": "release/proofgate-{version}.tar.gz", "entrypoint": "bin/proofgate" },
+      "linux-aarch64": { "path": "release/proofgate-{version}.tar.gz", "entrypoint": "bin/proofgate" },
+      "linux-x86_64": { "path": "release/proofgate-{version}.tar.gz", "entrypoint": "bin/proofgate" },
+      "windows-x86_64": { "path": "release/proofgate-{version}.tar.gz", "entrypoint": "bin/proofgate.cmd" }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "anna-app-proofgate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build-executa.mjs",
+    "pack:executa": "node scripts/build-executa.mjs --archive",
+    "dev": "node scripts/dev.mjs",
+    "set:ids": "node scripts/set-tool-id.mjs",
+    "validate": "anna-app validate --strict",
+    "test": "node --test tests/*.test.mjs",
+    "test:live": "node --test tests/live.mjs"
+  },
+  "devDependencies": {
+    "@anna-ai/cli": "0.1.73",
+    "esbuild": "0.28.2",
+    "linkedom": "0.18.15"
+  }
+}

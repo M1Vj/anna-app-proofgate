@@ -1,0 +1,22 @@
+{
+  "schema": 4,
+  "required_executas": [
+    { "tool_id": "bundled:proofgate-node" },
+    { "tool_id": "bundled:proofgate-skill" }
+  ],
+  "system_prompt_addendum": "For #proofgate requests, invoke the ProofGate Executa before asserting that URLs are live, email domains are authenticated, or JSON payloads satisfy a schema. Report exact findings, coverage notes and the SHA-256 receipt digest. Open the ProofGate main view when the user asks for the verification workbench.",
+  "tags": ["verification", "security", "links", "email-auth", "json-schema"],
+  "ui": {
+    "bundle": { "format": "static-spa", "entry": "index.html", "external_origins": [] },
+    "views": [
+      {
+        "name": "main",
+        "title": "ProofGate",
+        "default": true,
+        "min_size": { "w": 360, "h": 420 },
+        "default_size": { "w": 1120, "h": 760 },
+        "single_instance": true
+      }
+    ]
+  }
+}

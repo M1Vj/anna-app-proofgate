@@ -1,0 +1,184 @@
+{
+  "name": "proofgate-node",
+  "version": "1.0.0",
+  "display_name": "ProofGate Verifier",
+  "author": "M1Vj",
+  "license": "MIT",
+  "description": "Verify public URLs, email domain DNS authentication, JSON Schema payloads and release notes with deterministic SHA-256 receipts.",
+  "category": "productivity",
+  "runtime": {
+    "type": "node",
+    "min_version": "22.0.0"
+  },
+  "tools": [
+    {
+      "name": "verify_urls",
+      "timeout": 65,
+      "description": "Verify live HTTP reachability, redirects, canonical URLs, content types and security headers with SSRF protection.",
+      "parameters": [
+        {
+          "name": "text",
+          "type": "string",
+          "description": "Markdown or plain text containing URLs to extract and verify.",
+          "required": false
+        },
+        {
+          "name": "urls",
+          "type": "array",
+          "description": "Explicit list of public HTTP(S) URLs to verify (up to 25).",
+          "required": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "check_security_headers",
+          "type": "boolean",
+          "description": "Check HSTS, CSP and X-Content-Type-Options on HTML responses. Defaults to true.",
+          "required": false
+        },
+        {
+          "name": "max_redirects",
+          "type": "integer",
+          "description": "Maximum redirect hops to follow (0 to 10). Defaults to 5.",
+          "required": false
+        },
+        {
+          "name": "timestamp_utc",
+          "type": "string",
+          "description": "Optional ISO-8601 UTC timestamp for deterministic receipt hashing.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "verify_email_domain",
+      "timeout": 65,
+      "description": "Query public DNS-over-HTTPS for MX, SPF, DMARC, MTA-STS, BIMI and optional DKIM selectors to flag spoofing and deliverability risks.",
+      "parameters": [
+        {
+          "name": "domain",
+          "type": "string",
+          "description": "Public domain name to audit (for example github.com).",
+          "required": true
+        },
+        {
+          "name": "dkim_selectors",
+          "type": "array",
+          "description": "Optional DKIM selector names to check at <selector>._domainkey.<domain>.",
+          "required": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "check_mta_sts_policy",
+          "type": "boolean",
+          "description": "Fetch https://mta-sts.<domain>/.well-known/mta-sts.txt when _mta-sts TXT is present. Defaults to true.",
+          "required": false
+        },
+        {
+          "name": "doh_endpoint",
+          "type": "string",
+          "description": "Optional public DNS-over-HTTPS JSON endpoint override.",
+          "required": false
+        },
+        {
+          "name": "timestamp_utc",
+          "type": "string",
+          "description": "Optional ISO-8601 UTC timestamp for deterministic receipt hashing.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "verify_json_schema",
+      "timeout": 65,
+      "description": "Validate a JSON payload against a JSON Schema and optional required evidence paths with path-level diagnostics.",
+      "parameters": [
+        {
+          "name": "payload",
+          "type": "string",
+          "description": "JSON string (or JSON value) to validate.",
+          "required": true
+        },
+        {
+          "name": "schema",
+          "type": "string",
+          "description": "JSON Schema object or JSON string defining validation constraints.",
+          "required": true
+        },
+        {
+          "name": "required_evidence_fields",
+          "type": "array",
+          "description": "Optional dot-path or JSON Pointer fields that must be present and non-empty.",
+          "required": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "timestamp_utc",
+          "type": "string",
+          "description": "Optional ISO-8601 UTC timestamp for deterministic receipt hashing.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "audit_release_bundle",
+      "timeout": 65,
+      "description": "Run a combined audit over a pasted draft or release note: extract and verify URLs, email domains and embedded JSON payloads in one SHA-256 receipt.",
+      "parameters": [
+        {
+          "name": "content",
+          "type": "string",
+          "description": "Draft, announcement or release note text containing links, email addresses and optional fenced ```json block.",
+          "required": true
+        },
+        {
+          "name": "domains",
+          "type": "array",
+          "description": "Optional additional email-sending domains to verify via DoH.",
+          "required": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "json_schema",
+          "type": "string",
+          "description": "Optional JSON Schema object or JSON string to validate the embedded or supplied JSON payload.",
+          "required": false
+        },
+        {
+          "name": "json_payload",
+          "type": "string",
+          "description": "Optional explicit JSON payload to validate instead of extracting a fenced ```json block.",
+          "required": false
+        },
+        {
+          "name": "required_evidence_fields",
+          "type": "array",
+          "description": "Optional required evidence paths for the JSON payload.",
+          "required": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "check_security_headers",
+          "type": "boolean",
+          "description": "Check HTTP security headers on verified HTML pages. Defaults to true.",
+          "required": false
+        },
+        {
+          "name": "timestamp_utc",
+          "type": "string",
+          "description": "Optional ISO-8601 UTC timestamp for deterministic receipt hashing.",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

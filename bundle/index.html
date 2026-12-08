@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ProofGate</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./anna-tool-ids.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="mark" src="./icon.svg" alt="" width="32" height="32">
+      <span>ProofGate</span>
+    </div>
+    <span class="connection" id="connection">Connecting to Anna</span>
+  </header>
+  <nav class="navigation" aria-label="Verification views">
+    <div class="tabs" role="tablist" aria-label="Verification views">
+      <button id="tab-bundle" type="button" role="tab" aria-selected="true" aria-controls="panel-bundle">Release Audit</button>
+      <button id="tab-urls" type="button" role="tab" aria-selected="false" aria-controls="panel-urls" tabindex="-1">Verify Links</button>
+      <button id="tab-email" type="button" role="tab" aria-selected="false" aria-controls="panel-email" tabindex="-1">Email Domain</button>
+      <button id="tab-json" type="button" role="tab" aria-selected="false" aria-controls="panel-json" tabindex="-1">JSON Schema</button>
+      <button id="tab-history" type="button" role="tab" aria-selected="false" aria-controls="panel-history" tabindex="-1">Saved Receipts</button>
+    </div>
+  </nav>
+  <main>
+    <noscript><p class="error">Enable JavaScript to run ProofGate in Anna.</p></noscript>
+    <p class="error" id="connection-error" role="alert" hidden></p>
+
+    <section class="workspace" id="panel-bundle" role="tabpanel" aria-labelledby="tab-bundle">
+      <div class="page-title">
+        <h1>Full release proof audit</h1>
+        <p>Audit a draft, announcement or release note: extracts links, email-sending domains and JSON blocks into one SHA-256 receipt.</p>
+      </div>
+      <form id="bundle-form" class="panel inputs" aria-label="Release bundle audit">
+        <div class="panel-header">
+          <h2>Release note or draft</h2>
+          <button class="quiet" type="button" id="load-bundle-sample">Sample Release Note</button>
+        </div>
+        <label>Draft content
+          <textarea name="content" id="bundle-content" class="editor" rows="10" maxlength="524288" required spellcheck="false" placeholder="Paste Markdown, links, contact emails and an optional ```json block…"></textarea>
+        </label>
+        <p class="hint">URLs are checked with strict SSRF protection. Embedded credentials are redacted from receipts.</p>
+        <label>Additional email domains <span class="optional">optional, comma-separated</span>
+          <input name="domains" id="bundle-domains" maxlength="500" spellcheck="false" placeholder="e.g. example.com, github.com">
+        </label>
+        <label>JSON Schema for embedded JSON block <span class="optional">optional</span>
+          <textarea name="json_schema" id="bundle-schema" class="editor" rows="5" maxlength="262144" spellcheck="false" placeholder='{"type":"object","required":["version"]}'></textarea>
+        </label>
+        <label>Required evidence fields <span class="optional">optional, comma-separated paths</span>
+          <input name="required_evidence_fields" id="bundle-evidence" maxlength="1000" spellcheck="false" placeholder="evidence.source_url, evidence.verified_by">
+        </label>
+        <label class="check"><input type="checkbox" name="check_security_headers" checked> Check HTTP security headers (HSTS, CSP, nosniff)</label>
+        <div class="actions"><button class="primary" type="submit" disabled>Run release audit</button></div>
+        <p class="feedback" role="status" aria-live="polite"></p>
+        <p class="error" role="alert" hidden></p>
+      </form>
+      <div class="panel output" id="result-bundle" aria-label="Release audit evidence"></div>
+    </section>
+
+    <section class="workspace" id="panel-urls" role="tabpanel" aria-labelledby="tab-urls" hidden>
+      <div class="page-title">
+        <h1>Verify links &amp; web release</h1>
+        <p>Inspect live HTTP reachability, redirect chains, canonical URLs, content types and security headers.</p>
+      </div>
+      <form id="urls-form" class="panel inputs" aria-label="Link verification">
+        <div class="panel-header">
+          <h2>Links or Markdown</h2>
+          <button class="quiet" type="button" id="load-urls-sample">Load example</button>
+        </div>
+        <label>URLs or Markdown text
+          <textarea name="text" id="urls-text" class="editor" rows="8" maxlength="262144" required spellcheck="false" placeholder="Paste one URL per line or Markdown prose containing links…"></textarea>
+        </label>
+        <p class="hint">Checks up to 25 unique public HTTP(S) URLs. Blocks loopback, private networks, metadata IPs and non-HTTP schemes.</p>
+        <label>Maximum redirects
+          <input type="number" name="max_redirects" id="urls-max-redirects" min="0" max="10" value="5">
+        </label>
+        <label class="check"><input type="checkbox" name="check_security_headers" checked> Check HSTS, CSP and X-Content-Type-Options headers</label>
+        <div class="actions"><button class="primary" type="submit" disabled>Verify links</button></div>
+        <p class="feedback" role="status" aria-live="polite"></p>
+        <p class="error" role="alert" hidden></p>
+      </form>
+      <div class="panel output" id="result-urls" aria-label="Link verification evidence"></div>
+    </section>
+
+    <section class="workspace" id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+      <div class="page-title">
+        <h1>Verify email domain auth</h1>
+        <p>Query public DNS-over-HTTPS for MX, SPF, DMARC, MTA-STS, BIMI and optional DKIM selectors.</p>
+      </div>
+      <form id="email-form" class="panel inputs" aria-label="Email domain verification">
+        <div class="panel-header">
+          <h2>Domain to inspect</h2>
+          <button class="quiet" type="button" id="load-email-sample">Load example</button>
+        </div>
+        <label>Public domain name
+          <input name="domain" id="email-domain" required maxlength="253" spellcheck="false" placeholder="e.g. github.com">
+        </label>
+        <label>DKIM selectors <span class="optional">optional, comma-separated</span>
+          <input name="dkim_selectors" id="email-dkim" maxlength="500" spellcheck="false" placeholder="e.g. google, selector1">
+        </label>
+        <label class="check"><input type="checkbox" name="check_mta_sts_policy" checked> Fetch HTTPS MTA-STS policy when _mta-sts TXT exists</label>
+        <div class="actions"><button class="primary" type="submit" disabled>Verify email domain</button></div>
+        <p class="feedback" role="status" aria-live="polite"></p>
+        <p class="error" role="alert" hidden></p>
+      </form>
+      <div class="panel output" id="result-email" aria-label="Email domain evidence"></div>
+    </section>
+
+    <section class="workspace" id="panel-json" role="tabpanel" aria-labelledby="tab-json" hidden>
+      <div class="page-title">
+        <h1>Verify structured claim / JSON</h1>
+        <p>Validate any JSON payload against a JSON Schema and required evidence fields with exact path diagnostics.</p>
+      </div>
+      <form id="json-form" class="panel inputs" aria-label="JSON Schema validation">
+        <div class="panel-header">
+          <h2>Payload &amp; schema</h2>
+          <button class="quiet" type="button" id="load-json-sample">Load example</button>
+        </div>
+        <label>JSON payload
+          <textarea name="payload" id="json-payload" class="editor" rows="8" maxlength="524288" required spellcheck="false" placeholder='{"claim_id": "CLM-2026-01"}'></textarea>
+        </label>
+        <label>JSON Schema
+          <textarea name="schema" id="json-schema" class="editor" rows="8" maxlength="262144" required spellcheck="false" placeholder='{"type": "object", "required": ["claim_id"]}'></textarea>
+        </label>
+        <label>Required evidence fields <span class="optional">optional, comma-separated</span>
+          <input name="required_evidence_fields" id="json-evidence" maxlength="1000" spellcheck="false" placeholder="evidence.source_url, evidence.captured_at">
+        </label>
+        <div class="actions"><button class="primary" type="submit" disabled>Validate JSON claim</button></div>
+        <p class="feedback" role="status" aria-live="polite"></p>
+        <p class="error" role="alert" hidden></p>
+      </form>
+      <div class="panel output" id="result-json" aria-label="JSON validation evidence"></div>
+    </section>
+
+    <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="page-title">
+        <h1>Saved proof receipts</h1>
+        <p>Tamper-evident SHA-256 verification receipts stored in your Anna app scope.</p>
+      </div>
+      <div class="history-layout">
+        <div class="panel inputs">
+          <div class="panel-header"><h2>Recent receipts</h2></div>
+          <p id="history-status" class="feedback" role="status" aria-live="polite"></p>
+          <p id="history-error" class="error" role="alert" hidden></p>
+          <ul id="history-list" class="history-list"></ul>
+        </div>
+        <div class="panel output" id="result-history" aria-label="Saved receipt evidence"></div>
+      </div>
+    </section>
+  </main>
+  <footer>Zero API keys · Public HTTP &amp; DNS-over-HTTPS (Cloudflare / Google) · Deterministic SHA-256 receipts</footer>
+</body>
+</html>
