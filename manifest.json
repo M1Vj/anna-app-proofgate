@@ -4,7 +4,7 @@
     { "tool_id": "bundled:proofgate-node" },
     { "tool_id": "bundled:proofgate-skill" }
   ],
-  "system_prompt_addendum": "For #proofgate requests, invoke the ProofGate Executa before asserting that URLs are live, email domains are authenticated, or JSON payloads satisfy a schema. Report exact findings, coverage notes and the SHA-256 receipt digest. Open the ProofGate main view when the user asks for the verification workbench.",
+  "system_prompt_addendum": "For offline release-note editing and checklist export, open the main view and let the user work locally for free. Do not call tools or request private draft content for those tasks. Ask before online checks that may use Anna Energy. For #proofgate requests, invoke the ProofGate Executa before asserting that URLs are live, email domains are authenticated, or JSON payloads satisfy a schema. Report exact findings, coverage notes and the SHA-256 receipt digest. Open the ProofGate main view when the user asks for the verification workbench.",
   "tags": ["verification", "security", "links", "email-auth", "json-schema"],
   "ui": {
     "bundle": { "format": "static-spa", "entry": "index.html", "external_origins": [] },

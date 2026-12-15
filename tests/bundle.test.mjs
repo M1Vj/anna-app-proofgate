@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { setImmediate } from 'node:timers/promises';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { mountBundle } from '@anna-ai/cli/test';
 import { parseHTML } from 'linkedom';
 import manifest from '../manifest.json' with { type: 'json' };
@@ -10,10 +11,24 @@ import { deleteReceipt, historyKey, loadHistory, maxHistoryBytes, saveReceipt } 
 import { markdownReceipt } from '../bundle/receipt.js';
 import { startWorkbench } from '../bundle/workbench.js';
 import { startPlugin } from './stdio.mjs';
-import '../bundle/anna-tool-ids.js';
 
 const html = await readFile(new URL('../bundle/index.html', import.meta.url), 'utf8');
-const resolved = { ...manifest, required_executas: [{ tool_id: config.tool_id }] };
+// Anna can mint browser-only window bindings while the manifest still uses bundled refs.
+const browser = {};
+browser.window = browser;
+runInNewContext(await readFile(new URL('../bundle/anna-tool-ids.js', import.meta.url), 'utf8'), browser);
+const ids = browser.__ANNA_TOOL_IDS__;
+const toolId = ids['proofgate-node'];
+assert.ok(typeof toolId === 'string' && toolId.length > 0);
+if (ids['proofgate-skill']) {
+  assert.match(toolId, /^tool-[\w-]+-proofgate-node-[a-z0-9]+$/);
+  assert.match(ids['proofgate-skill'], /^skill-[\w-]+-proofgate-skill-[a-z0-9]+$/);
+  assert.ok(manifest.required_executas.some(ref => ref.tool_id === 'bundled:proofgate-node'));
+} else {
+  assert.equal(toolId, config.tool_id);
+}
+globalThis.__ANNA_TOOL_IDS__ = ids;
+const resolved = { ...manifest, required_executas: [{ tool_id: toolId }] };
 
 function sampleReceipt(tool = 'verify_json_schema', hashChar = 'a') {
   return {
@@ -68,6 +83,32 @@ function mountView(anna) {
   };
 }
 
+test('Given a local draft, connected tools submit only separate form data on request', async () => {
+  const harness = await mountBundle({
+    manifest: resolved,
+    mocks: {
+      'tools.invoke': ({ method }) => ({ receipt: sampleReceipt(method) }),
+      'storage.get': () => ({ value: [] }),
+      'storage.set': () => ({ ok: true }),
+    },
+  });
+  const ui = mountView(hostAdapter(harness));
+  ui.find('#draft').value = 'Keep this text local.';
+  ui.click('#tab-bundle');
+  assert.equal(ui.find('#bundle-content').value, '');
+  assert.equal(harness.calls.byNs('tools.invoke').length, 0);
+  assert.equal(harness.calls.byNs('storage.get').length, 0);
+  ui.find('#bundle-content').value = 'Explicit test submission';
+  await ui.submit('#bundle-form');
+  const call = harness.calls.lastOf('tools.invoke');
+  assert.equal(call.args.tool_id, toolId);
+  assert.equal(call.args.method, 'audit_release_bundle');
+  assert.equal(call.args.args.content, 'Explicit test submission');
+  assert.doesNotMatch(JSON.stringify(call.args), /Keep this text local/);
+  ui.click('#tab-review');
+  assert.equal(ui.find('#draft').value, 'Keep this text local.');
+});
+
 test('Given Sample Release Note, the UI invokes the real Executa, saves receipt, restores and deletes it', { timeout: 10_000 }, async (t) => {
   const plugin = startPlugin(t);
   let saved = null;
@@ -89,7 +130,7 @@ test('Given Sample Release Note, the UI invokes the real Executa, saves receipt,
   assert.ok(saved && saved.length === 1);
 
   const invoked = harness.calls.lastOf('tools.invoke');
-  assert.equal(invoked.args.tool_id, config.tool_id);
+  assert.equal(invoked.args.tool_id, toolId);
   assert.equal(invoked.args.method, 'audit_release_bundle');
   assert.match(current.find('#result-bundle').textContent, /github\.com/);
   assert.match(current.find('#result-bundle').textContent, new RegExp(saved[0].receipt_sha256));

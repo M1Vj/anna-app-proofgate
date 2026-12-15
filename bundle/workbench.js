@@ -15,7 +15,7 @@ function splitCsv(raw) {
 
 export function startWorkbench(doc, anna) {
   const byId = (id) => doc.getElementById(id);
-  const views = ['bundle', 'urls', 'email', 'json', 'history'];
+  const views = ['review', 'bundle', 'urls', 'email', 'json', 'history'];
   const tabs = views.map((view) => byId(`tab-${view}`));
   let saveQueue = Promise.resolve();
   let historyLoad = 0;
@@ -172,7 +172,9 @@ export function startWorkbench(doc, anna) {
     byId('json-payload').focus();
   });
 
-  for (const view of views) renderReceipt(byId(`result-${view}`));
+  for (const view of views) {
+    if (view !== 'review') renderReceipt(byId(`result-${view}`));
+  }
 
   bindAudit('bundle', 'audit_release_bundle', (form) => {
     const schemaRaw = byId('bundle-schema').value.trim();
@@ -215,6 +217,9 @@ export function startWorkbench(doc, anna) {
   });
 
   const conn = byId('connection');
+  doc.querySelector('.navigation').hidden = false;
+  byId('connect-anna').hidden = true;
+  conn.hidden = false;
   conn.textContent = 'Anna connected';
   conn.dataset.connected = 'true';
 }

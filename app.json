@@ -1,10 +1,10 @@
 {
   "name": "ProofGate",
   "slug": "proofgate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "productivity",
-  "tagline": "Verify links, email domain authentication and JSON claims with tamper-evident SHA-256 receipts.",
-  "description": "Paste a release note, URLs, an email domain or a JSON payload to run independent verification checks with zero API keys. ProofGate inspects live HTTP reachability, redirects and security headers with SSRF protection, queries public DNS-over-HTTPS for MX, SPF, DMARC, MTA-STS and BIMI records, validates JSON payloads against JSON Schema rules, and emits deterministic SHA-256 receipts you can save in Anna or export as JSON and Markdown.",
+  "tagline": "Review release notes offline for free and export a line-by-line checklist.",
+  "description": "Paste a draft to spot formatting issues, repeated links, unfinished placeholders and syntax errors in fenced JSON. Jump to each line and export Markdown or JSON. The free review runs on your device without AI or a network connection. It leaves live claims unverified. Connect Anna separately for HTTP and DNS checks, JSON Schema validation and saved SHA-256 receipts. Those tools use separate inputs and may use Anna resources.",
   "bundled_executas": {
     "proofgate-node": { "path": "./executas/proofgate-node" },
     "proofgate-skill": { "path": "./executas/proofgate-skill" }

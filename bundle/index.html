@@ -8,19 +8,27 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script src="./anna-tool-ids.js"></script>
-  <script type="module" src="./main.js"></script>
+  <script defer src="./review.js"></script>
+  <script defer src="./main.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="mark" src="./icon.svg" alt="" width="32" height="32">
+      <svg class="mark" aria-hidden="true" viewBox="0 0 36 36" width="36" height="36" fill="none">
+        <path d="M5 2h17l8 8v21a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z" fill="currentColor"/>
+        <path d="M21 2v7a2 2 0 0 0 2 2h7" fill="#b9c9ff"/>
+        <path d="M8 12h7M8 18h13M8 24h6" stroke="var(--surface)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18 24q3 2 5 7 4-8 12-14" stroke="var(--coral)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <span>ProofGate</span>
     </div>
-    <span class="connection" id="connection">Connecting to Anna</span>
+    <button type="button" id="connect-anna" aria-describedby="anna-help">Connect Anna tools</button>
+    <span class="connection" id="connection" hidden></span>
   </header>
-  <nav class="navigation" aria-label="Verification views">
+  <nav class="navigation" aria-label="Verification views" hidden>
     <div class="tabs" role="tablist" aria-label="Verification views">
-      <button id="tab-bundle" type="button" role="tab" aria-selected="true" aria-controls="panel-bundle">Release Audit</button>
+      <button id="tab-review" type="button" role="tab" aria-selected="true" aria-controls="panel-review">Offline review</button>
+      <button id="tab-bundle" type="button" role="tab" aria-selected="false" aria-controls="panel-bundle" tabindex="-1">Release Audit</button>
       <button id="tab-urls" type="button" role="tab" aria-selected="false" aria-controls="panel-urls" tabindex="-1">Verify Links</button>
       <button id="tab-email" type="button" role="tab" aria-selected="false" aria-controls="panel-email" tabindex="-1">Email Domain</button>
       <button id="tab-json" type="button" role="tab" aria-selected="false" aria-controls="panel-json" tabindex="-1">JSON Schema</button>
@@ -28,13 +36,111 @@
     </div>
   </nav>
   <main>
-    <noscript><p class="error">Enable JavaScript to run ProofGate in Anna.</p></noscript>
+    <noscript><p class="error">Enable JavaScript to check your draft locally.</p></noscript>
     <p class="error" id="connection-error" role="alert" hidden></p>
 
-    <section class="workspace" id="panel-bundle" role="tabpanel" aria-labelledby="tab-bundle">
+    <section class="workspace" id="panel-review" role="tabpanel" aria-labelledby="tab-review">
+      <div class="page-title">
+        <h1>Review your release notes</h1>
+        <p>Check Markdown, duplicate links, placeholders and JSON syntax for free.</p>
+      </div>
+      <div class="manuscript">
+        <form id="review-form" autocomplete="off">
+          <div class="draft-header">
+            <h2>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" class="stroke-icon">
+                <path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8M17 4l3 3m-11 8 1-4 9-9 3 3-9 9z"/>
+              </svg>
+              <label for="draft">Release draft</label>
+            </h2>
+            <button type="button" id="review-sample">Try a sample</button>
+            <button type="button" id="review-clear" hidden disabled>Clear draft</button>
+          </div>
+          <textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="draft-limit draft-privacy" placeholder="Start writing or paste your release notes…"></textarea>
+          <p class="error" id="review-error" role="alert" hidden></p>
+          <div class="draft-actions">
+            <div>
+              <span id="draft-words">0 words</span>
+              <span id="draft-limit">100,000 character limit</span>
+            </div>
+            <button class="primary" type="submit" id="review-run" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" class="stroke-icon">
+                <circle cx="10.5" cy="10.5" r="7.5"/>
+                <path d="m16 16 5 5M7.5 10.5l2 2 4-4"/>
+              </svg>
+              Check draft offline
+            </button>
+          </div>
+        </form>
+        <p id="draft-privacy">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" class="stroke-icon">
+            <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+          </svg>
+          Your draft stays in this window. No uploads or Anna energy.
+        </p>
+      </div>
+      <section id="review-report" aria-labelledby="review-title">
+        <h2 id="review-title" tabindex="-1" aria-live="polite">Annotated sample</h2>
+        <div id="review-empty">
+          <svg class="proof-sheet" viewBox="0 0 350 212" role="img" aria-label="An editor marks two fixes in the Atlas sample. Add a space after the heading mark and replace TBD with a rollout date.">
+            <g stroke="var(--line)" stroke-width="1.2">
+              <rect x="25" y="19" width="300" height="175" rx="4" fill="var(--back-sheet)" transform="rotate(3 175 106)"/>
+              <g transform="rotate(-2 175 106)">
+                <rect x="17" y="13" width="309" height="179" rx="4" fill="var(--surface)"/>
+                <path d="M18 86h307M18 113h307M18 140h307M18 167h307" opacity=".58"/>
+                <path d="M49 14v177" stroke="var(--coral)" opacity=".35"/>
+                <g stroke="none" fill="var(--ink)" font-family="var(--serif)">
+                  <text x="62" y="73" font-size="26" font-weight="bold">#Atlas 2.4</text>
+                  <text x="62" y="133" font-size="19" textLength="97" lengthAdjust="spacingAndGlyphs">Rollout date:</text>
+                  <text x="172" y="133" font-size="19" font-weight="bold" textLength="43" lengthAdjust="spacingAndGlyphs">TBD</text>
+                  <g font-family="var(--mono)" font-size="12" fill="var(--muted)">
+                    <text x="30" y="71">1</text><text x="30" y="132">6</text>
+                  </g>
+                </g>
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M64 99h112m12 0h31m12 0h50" stroke-width="5" opacity=".8"/>
+                  <g stroke="var(--coral)" stroke-width="2.4">
+                    <path d="M70 84l5-9 5 9M218 114c-14-7-51-4-55 9-5 18 39 25 56 13 19-13-3-25-24-25"/>
+                    <path d="M142 35Q93 20 75 50m-2-10 1 12 12-5M230 167q-26 0-31-21m-6 11 6-12 9 9"/>
+                  </g>
+                  <path d="M282 26v11c0 10 15 10 15 0V12c0-12-19-12-19 0v19" stroke="var(--accent)" stroke-width="2.5"/>
+                </g>
+                <g fill="var(--accent)" stroke="none" font-family="var(--script)" font-style="italic" font-size="18">
+                  <text x="151" y="42" transform="rotate(-3 151 42)">Add a space</text>
+                  <text x="234" y="174" textLength="78" lengthAdjust="spacingAndGlyphs" transform="rotate(-5 234 174)">Set a date</text>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <p id="sample-hint">Try the sample to find all four issues. Select a line number in the review to jump to the text.</p>
+        </div>
+        <div id="review-results" hidden>
+          <p id="review-counts"></p>
+          <ol id="findings"></ol>
+          <p class="hint" id="review-limit" hidden></p>
+          <div class="review-export">
+            <h3>Export the review</h3>
+            <p class="hint">Includes counts and line notes. Draft text and URLs stay out of the file.</p>
+            <div class="actions">
+              <button class="quiet" id="review-md" type="button">Export Markdown</button>
+              <button class="quiet" id="review-json" type="button">Export JSON</button>
+            </div>
+            <label id="review-copy" hidden>Copy this text if the download is blocked
+              <textarea id="review-preview" class="editor" rows="6" readonly spellcheck="false" autocomplete="off"></textarea>
+            </label>
+          </div>
+        </div>
+        <details class="scope-note">
+          <summary>Live links and facts stay unverified</summary>
+          <p id="review-scope"></p>
+        </details>
+      </section>
+    </section>
+
+    <section class="workspace" id="panel-bundle" role="tabpanel" aria-labelledby="tab-bundle" hidden>
       <div class="page-title">
         <h1>Full release proof audit</h1>
-        <p>Audit a draft, announcement or release note: extracts links, email-sending domains and JSON blocks into one SHA-256 receipt.</p>
+        <p>Submitting sends this separate draft to Anna for live HTTP and DNS checks. The receipt is saved in Anna.</p>
       </div>
       <form id="bundle-form" class="panel inputs" aria-label="Release bundle audit">
         <div class="panel-header">
@@ -153,6 +259,7 @@
       </div>
     </section>
   </main>
-  <footer>Zero API keys · Public HTTP &amp; DNS-over-HTTPS (Cloudflare / Google) · Deterministic SHA-256 receipts</footer>
+  <footer id="anna-help">Optional Anna tools may use Anna energy. They use separate inputs and save receipts in Anna.
+    Link and domain audits make public HTTP or DNS requests. Connecting never submits your offline draft.</footer>
 </body>
 </html>
